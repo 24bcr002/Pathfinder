@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PathWise: Education &amp; Career Platform</title>
+<meta name="claude:search" content="PathWise is a working prototype of an AI-powered education and career platform for students. It includes an admission chatbot, student records table, performance predictor, resume analyzer, career recommendations, learning path generator and mock interview scorer, all sharing one student skill profile. Looks like a clean dashboard with a navy sidebar and teal accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--surface:#fff;--ink:#14213d;--muted:#5b6679;--line:#d9dfe9;--side:#14213d;--side-ink:#dfe6f3;--accent:#0f9d8a;--accent-ink:#fff;--amber:#f2a33a;--bad:#d64545;--good:#1f9d5b;--soft:#e3f4f1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1424;--surface:#161f33;--ink:#e8edf7;--muted:#97a3ba;--line:#26324b;--side:#0a101d;--soft:#13302e;--accent:#2cc4ad;--accent-ink:#06201c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1424;--surface:#161f33;--ink:#e8edf7;--muted:#97a3ba;--line:#26324b;--side:#0a101d;--soft:#13302e;--accent:#2cc4ad;--accent-ink:#06201c}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 Manrope,system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Manrope,sans-serif;margin:0;line-height:1.15}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+nav{background:var(--side);color:var(--side-ink);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.brand{font:700 22px "Bricolage Grotesque",sans-serif;padding:4px 10px 16px;color:#fff}
+.brand small{display:block;font:400 12px Manrope,sans-serif;color:#9fb0cf}
+nav a{color:inherit;text-decoration:none;padding:9px 12px;border-radius:8px;font-weight:500}
+nav a:hover{background:rgba(255,255,255,.08)}
+nav a.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+main{padding:28px clamp(16px,4vw,40px);max-width:1040px;width:100%}
+.profile{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:24px}
+.profile b{margin-right:6px}
+.chip{background:var(--soft);color:var(--ink);border-radius:99px;padding:2px 11px;font-size:13px;font-weight:500}
+.chip.miss{background:transparent;border:1px dashed var(--amber)}
+section[hidden]{display:none}
+.lead{color:var(--muted);max-width:62ch;margin:8px 0 22px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;font-weight:700;font-size:13px;margin:12px 0 4px}
+input[type=text],select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+textarea{min-height:150px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--accent)}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px 16px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.bar{height:9px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .4s}
+.bar i.w{background:var(--amber)}.bar i.b{background:var(--bad)}
+.big{font:700 54px/1 "Bricolage Grotesque",sans-serif}
+.tag{display:inline-block;border-radius:6px;padding:1px 9px;font-size:12px;font-weight:700}
+.low{background:#d6f1e2;color:#14663b}.med{background:#fdeccd;color:#82540a}.high{background:#f9d9d9;color:#8f2222}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--muted)}
+.chat{height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
+.msg{max-width:80%;padding:9px 13px;border-radius:12px;background:var(--bg)}
+.msg.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink)}
+.step{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.dot{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700}
+.step.done .dot{background:var(--good);color:#fff}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.flow a{background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:10px;padding:10px 14px;font-weight:700}
+.flow a:hover{border-color:var(--accent)}
+ul.fb{padding-left:18px;margin:8px 0 0}
+@media (max-width:760px){.app{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto;padding:10px}.brand{display:none}nav a{white-space:nowrap}.grid2{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+:root{--bg:#f3f4fb;--surface:#fff;--ink:#0f1535;--muted:#5d6785;--line:#e2e6f4;--accent:#6c5ce7;--accent-ink:#fff;--soft:#ecebff;--shadow:0 12px 32px -14px rgba(40,40,110,.28)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0e24;--surface:#131a38;--ink:#eef0ff;--muted:#9aa3c7;--line:#232c55;--accent:#8b7dff;--soft:#1d2250;--shadow:0 12px 32px -14px rgba(0,0,0,.6)}}
+:root[data-theme="dark"]{--bg:#0a0e24;--surface:#131a38;--ink:#eef0ff;--muted:#9aa3c7;--line:#232c55;--accent:#8b7dff;--soft:#1d2250;--shadow:0 12px 32px -14px rgba(0,0,0,.6)}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:radial-gradient(900px 420px at 90% -8%,rgba(108,92,231,.2),transparent),radial-gradient(700px 380px at -5% 105%,rgba(34,195,230,.14),transparent),var(--bg);background-attachment:fixed}
+h1,h2,h3,.brand,.big{font-family:Sora,"Plus Jakarta Sans",sans-serif}
+h1{font-size:clamp(28px,4vw,38px);font-weight:800;letter-spacing:-.02em}
+nav{background:linear-gradient(180deg,#151b4a,#090d28);gap:6px;padding:22px 14px}
+.brand{font-weight:800;font-size:23px;display:flex;align-items:center;gap:10px;padding:2px 10px 22px}
+.brand::before{content:"";width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#6c5ce7,#22c3e6);box-shadow:0 6px 16px -4px rgba(108,92,231,.8)}
+.brand small{display:none}
+nav a{border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;transition:background .2s}
+nav a::before{font-size:16px;width:22px;text-align:center}
+nav a:nth-of-type(1)::before{content:"🏠"}nav a:nth-of-type(2)::before{content:"💬"}nav a:nth-of-type(3)::before{content:"🗂️"}nav a:nth-of-type(4)::before{content:"📈"}nav a:nth-of-type(5)::before{content:"📄"}nav a:nth-of-type(6)::before{content:"🧭"}nav a:nth-of-type(7)::before{content:"🛤️"}nav a:nth-of-type(8)::before{content:"🎤"}
+nav a.on{background:linear-gradient(135deg,#6c5ce7,#3b82f6);color:#fff;box-shadow:0 8px 20px -8px rgba(108,92,231,.9)}
+.profile{border-radius:99px;padding:10px 18px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.chip{background:var(--soft);color:var(--accent);font-weight:600}
+.chip.miss{color:var(--muted)}
+.panel{border-radius:20px;box-shadow:var(--shadow);padding:24px}
+input[type=text],select,textarea{border-radius:12px;padding:11px 13px;background:var(--surface)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+button{background:linear-gradient(135deg,#6c5ce7,#3b82f6);color:#fff;border-radius:99px;padding:10px 20px;box-shadow:0 8px 18px -8px rgba(108,92,231,.8);transition:transform .15s}
+button:hover{transform:translateY(-1px)}
+button.ghost{background:transparent;color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+button.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.bar{height:10px}
+.bar i{background:linear-gradient(90deg,#6c5ce7,#22c3e6)}
+.bar i.w{background:linear-gradient(90deg,#ffb454,#ff8a4c)}
+.big{background:linear-gradient(135deg,var(--accent),#22a6e6);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.msg{border-radius:16px}
+.msg.me{background:linear-gradient(135deg,#6c5ce7,#3b82f6);color:#fff}
+.dot{background:var(--soft);color:var(--accent);font-family:Sora,sans-serif}
+th{background:var(--soft);color:var(--ink)}
+th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+tr:hover td{background:var(--soft)}
+.flow{display:none}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center;padding:clamp(24px,4vw,44px);border-radius:28px;color:#fff;background:radial-gradient(520px 320px at 92% 8%,rgba(34,195,230,.6),transparent),radial-gradient(380px 260px at 0% 100%,rgba(255,120,200,.35),transparent),linear-gradient(135deg,#4a3bd6,#6c5ce7 50%,#2f6fe8);box-shadow:0 32px 60px -28px rgba(74,59,214,.7);animation:fade .6s ease}
+.hero h1{color:#fff;font-size:clamp(30px,4.8vw,50px);line-height:1.08}
+.hero p{color:rgba(255,255,255,.88);max-width:46ch;margin:16px 0 24px;font-size:16px}
+.cta{display:inline-block;padding:12px 24px;border-radius:99px;background:#fff;color:#2b2a8f;font-weight:700;text-decoration:none;margin:0 8px 8px 0}
+.cta.alt{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45)}
+.glass{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(16px);border-radius:24px;padding:24px;box-shadow:0 20px 40px -20px rgba(10,10,60,.5)}
+.glass small{opacity:.85}
+.glass .row{margin-top:10px}
+.glass .chip{background:rgba(255,255,255,.2);color:#fff}
+.ring{width:112px;height:112px;border-radius:50%;background:conic-gradient(#fff 0 86%,rgba(255,255,255,.25) 0);display:grid;place-items:center;margin:12px 0}
+.ring b{width:86px;height:86px;border-radius:50%;background:#4339cf;display:grid;place-items:center;font:800 26px Sora,sans-serif}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin:26px 0}
+.mod{display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
+.mod:hover{transform:translateY(-4px);border-color:var(--accent)}
+.mod i{font-style:normal;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;margin-bottom:14px;background:hsl(var(--h) 85% 55%/.16)}
+.mod b{display:block;font:700 16px Sora,sans-serif;margin-bottom:4px}
+.mod span{color:var(--muted);font-size:14px;line-height:1.4;display:block}
+.journey{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 20px}
+.journey div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-weight:600}
+.journey em{font:800 13px Sora,sans-serif;font-style:normal;color:var(--accent);display:block;margin-bottom:2px}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.journey{grid-template-columns:1fr 1fr}.profile{border-radius:16px}nav a{padding:8px 12px}}
+@media (prefers-reduced-motion:reduce){.hero{animation:none}.mod,button{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav aria-label="Modules">
+  <div class="brand">PathWise<small>Admission to career</small></div>
+  <a href="#home">Overview</a>
+  <a href="#admission">Admission assistant</a>
+  <a href="#students">Student management</a>
+  <a href="#predict">Performance prediction</a>
+  <a href="#resume">Resume analyzer</a>
+  <a href="#careers">Career recommendations</a>
+  <a href="#path">Learning path</a>
+  <a href="#interview">Interview practice</a>
+</nav>
+<main>
+<div class="profile" aria-live="polite"><b>Your skills</b><span id="skills"></span></div>
+
+<section id="home">
+  <div class="hero"><div><h1>From admission to your first job, in one place</h1><p>Ask about courses, track your progress, fix your resume, find careers that fit your skills, and practice the interview, all from one skills profile.</p><a class="cta" href="#resume">Start with your resume</a><a class="cta alt" href="#careers">See career matches</a></div><div class="glass"><small>Sample result</small><div class="ring"><b>86%</b></div><b>Data Analyst match</b><div class="row"><span class="chip">python</span><span class="chip">sql</span><span class="chip">tableau</span></div></div></div>
+<div class="mods">
+<a class="mod" href="#admission" style="--h:260"><i>💬</i><b>Admission assistant</b><span>Instant answers on fees, eligibility and deadlines.</span></a>
+<a class="mod" href="#students" style="--h:200"><i>🗂️</i><b>Student management</b><span>Records, attendance and marks with risk flags.</span></a>
+<a class="mod" href="#predict" style="--h:150"><i>📈</i><b>Performance prediction</b><span>Forecast a score and see what drives it.</span></a>
+<a class="mod" href="#resume" style="--h:25"><i>📄</i><b>Resume analyzer</b><span>Get a fit score and find missing skills.</span></a>
+<a class="mod" href="#careers" style="--h:320"><i>🧭</i><b>Career recommendations</b><span>Roles ranked by the skills you have.</span></a>
+<a class="mod" href="#path" style="--h:175"><i>🛤️</i><b>Learning path</b><span>A step-by-step plan for every skill gap.</span></a>
+<a class="mod" href="#interview" style="--h:45"><i>🎤</i><b>Interview practice</b><span>Role-specific questions with scored feedback.</span></a>
+</div>
+<div class="journey"><div><em>Step 1</em>Analyze resume</div><div><em>Step 2</em>See career matches</div><div><em>Step 3</em>Follow learning path</div><div><em>Step 4</em>Practice interview</div></div>
+  
+  <div class="flow">
+    <a href="#resume">1. Analyze resume</a><a href="#careers">2. See career matches</a><a href="#path">3. Follow learning path</a><a href="#interview">4. Practice interview</a>
+  </div>
+  <div class="panel" style="margin-top:20px"><h3>Where to start</h3>
+  <p class="lead" style="margin-bottom:0">Open <b>Resume analyzer</b> and press <i>Use sample resume</i> to see the whole chain in under a minute. Everything here runs in your browser with simple scoring rules; a real build would swap these for LLM and ML models.</p></div>
+</section>
+
+<section id="admission" hidden>
+  <h1>Admission assistant</h1>
+  <p class="lead">Applicants ask about courses, fees, eligibility and deadlines. This demo matches keywords; production would use retrieval over official documents.</p>
+  <div class="panel">
+    <div class="chat" id="chat" role="log" aria-live="polite"><div class="msg">Hi! Ask me about courses, fees, eligibility, deadlines, hostel or scholarships.</div></div>
+    <div class="row" id="qs"></div>
+    <div class="row"><input type="text" id="q" placeholder="Type your question" aria-label="Your question" style="flex:1"><button id="ask">Send</button></div>
+  </div>
+</section>
+
+<section id="students" hidden>
+  <h1>Student management</h1>
+  <p class="lead">Records, attendance and marks in one place, with each student’s predicted risk beside them.</p>
+  <div class="panel"><input type="text" id="find" placeholder="Search by name or course" aria-label="Search students">
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>Course</th><th>Attendance</th><th>Internal marks</th><th>Predicted score</th><th>Risk</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</section>
+
+<section id="predict" hidden>
+  <h1>Performance prediction</h1>
+  <p class="lead">Move the sliders to see a student’s predicted final score and which factors pull it up or down.</p>
+  <div class="grid2">
+    <div class="panel" id="sliders"></div>
+    <div class="panel"><div class="big" id="pscore">0</div><div id="prisk" style="margin:8px 0 16px"></div><h3 style="font-size:16px">What drives this score</h3><div id="pfac"></div></div>
+  </div>
+</section>
+
+<section id="resume" hidden>
+  <h1>Resume analyzer</h1>
+  <p class="lead">Paste resume text. Found skills are added to your profile and compared to the target role.</p>
+  <div class="grid2">
+    <div class="panel"><label for="rrole">Target role</label><select id="rrole"></select><label for="rtext">Resume text</label><textarea id="rtext" placeholder="Paste your resume here"></textarea>
+    <div class="row"><button id="ranalyze">Analyze resume</button><button class="ghost" id="rsample">Use sample resume</button></div></div>
+    <div class="panel" id="rout"><p class="lead" style="margin:0">Results appear here.</p></div>
+  </div>
+</section>
+
+<section id="careers" hidden>
+  <h1>Career recommendations</h1>
+  <p class="lead">Roles ranked by how many of their required skills you already have.</p>
+  <div class="panel" id="cout"></div>
+</section>
+
+<section id="path" hidden>
+  <h1>Learning path</h1>
+  <p class="lead">A step-by-step plan for the skills you still need. Mark a step done and your profile and career matches update.</p>
+  <div class="panel"><label for="prole">Target role</label><select id="prole"></select><div id="pout"></div></div>
+</section>
+
+<section id="interview" hidden>
+  <h1>Interview practice</h1>
+  <p class="lead">Answer a role-specific question and get scored on coverage, depth and structure.</p>
+  <div class="panel"><label for="irole">Role</label><select id="irole"></select><label for="iq">Question</label><select id="iq"></select>
+  <label for="ians">Your answer</label><textarea id="ians" placeholder="Answer as you would in the interview"></textarea>
+  <div class="row"><button id="ieval">Get feedback</button></div><div id="iout"></div></div>
+</section>
+</main>
+</div>
+
+<script>
+var ROLES={"Data Analyst":["python","sql","excel","statistics","tableau","communication"],
+"Web Developer":["html","css","javascript","react","git","sql"],
+"ML Engineer":["python","machine learning","statistics","sql","git","deep learning"],
+"Cloud / DevOps Engineer":["linux","git","docker","aws","python","networking"],
+"QA Engineer":["testing","sql","git","java","communication","automation"]};
+var ALL=[];Object.keys(ROLES).forEach(function(r){ROLES[r].forEach(function(s){if(ALL.indexOf(s)<0)ALL.push(s)})});
+var WEEKS={python:3,sql:2,excel:2,statistics:4,tableau:2,communication:2,html:1,css:2,javascript:4,react:3,git:1,"machine learning":6,"deep learning":6,linux:2,docker:2,aws:4,networking:3,testing:2,java:4,automation:3};
+var IQ={"Data Analyst":[["How would you clean a messy dataset?",["missing","duplicate","outlier","validate","python","sql"]],["Sales dropped 15% last week. How do you find out why?",["segment","trend","compare","root cause","recommend","data"]]],
+"Web Developer":[["How do you make a page load faster?",["image","cache","minify","lazy","bundle","measure"]],["Explain how you would manage state in a React app.",["state","props","context","component","hook","re-render"]]],
+"ML Engineer":[["How do you detect and handle overfitting?",["validation","regularization","cross","train","test","data"]],["How would you deploy a model to production?",["monitor","api","version","drift","retrain","test"]]],
+"Cloud / DevOps Engineer":[["What does a good CI/CD pipeline look like?",["build","test","deploy","automate","rollback","monitor"]],["A service is down at 2 a.m. What do you do?",["logs","metrics","rollback","communicate","root cause","alert"]]],
+"QA Engineer":[["How do you decide what to automate?",["regression","repeat","risk","stable","manual","cost"]],["Describe how you would test a login page.",["valid","invalid","edge","security","password","error"]]]};
+var FAQ=[["fee|cost|tuition","B.Tech tuition is ₹1.2 lakh per year; B.Sc is ₹60,000 per year. Hostel is extra at ₹55,000 per year. (Sample figures.)"],
+["eligib|qualif|criteria","For B.Tech you need 60% in 12th with Maths and Physics. For B.Sc you need 50% in 12th in any science stream."],
+["deadline|last date|apply|when","Applications for the next intake close on 30 June. Counselling starts in the first week of July."],
+["course|program|branch|stream","We offer B.Tech in CSE, AI &amp; Data Science, ECE and Mechanical, plus B.Sc in Computer Science and Statistics."],
+["scholar|aid|loan","Merit scholarships cover 25–100% of tuition for students scoring above 90%. Need-based aid is also available."],
+["hostel|accommodation|stay","Separate hostels for boys and girls, with Wi-Fi, a mess and 24-hour security. Apply for a room together with admission."],
+["document|certificate|paper","Bring your 10th and 12th marksheets, transfer certificate, ID proof, community certificate (if applicable) and four photos."]];
+var S={skills:{python:1,git:1},role:"Data Analyst"};
+function $(i){return document.getElementById(i)}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
+function opts(el){el.innerHTML=Object.keys(ROLES).map(function(r){return "<option>"+r+"</option>"}).join("")}
+["rrole","prole","irole"].forEach(function(i){opts($(i))});
+
+function drawSkills(){var k=Object.keys(S.skills);$("skills").innerHTML=k.length?k.map(function(s){return '<span class="chip">'+s+'</span>'}).join(" "):'<span style="color:var(--muted)">None yet. Analyze a resume to add some.</span>';}
+function bandFor(s){return s>=70?["low","Low risk"]:s>=50?["med","Medium risk"]:["high","High risk"]}
+function predict(a,m,as,h){var f=[["Attendance",(a-75)*0.30],["Internal marks",(m-60)*0.40],["Assignments",(as-70)*0.15],["Study hours",(h-3)*2.0]];var s=clamp(Math.round(62+f.reduce(function(t,x){return t+x[1]},0)),0,100);return{score:s,f:f}}
+
+/* routing */
+function route(){var id=(location.hash||"#home").slice(1);if(!document.getElementById(id))id="home";
+document.querySelectorAll("main section").forEach(function(s){s.hidden=s.id!==id});
+document.querySelectorAll("nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+id)});
+if(id==="careers")drawCareers();if(id==="path")drawPath();if(id==="interview")fillQ();drawSkills();}
+window.addEventListener("hashchange",route);
+
+/* admission */
+function say(t,me){var d=document.createElement("div");d.className="msg"+(me?" me":"");d.innerHTML=t;$("chat").appendChild(d);$("chat").scrollTop=1e6}
+function ask(q){if(!q.trim())return;say(q.replace(/</g,"&lt;"),1);var hit=FAQ.filter(function(f){return new RegExp(f[0],"i").test(q)})[0];
+say(hit?hit[1]:"I’m not sure about that. Try asking about fees, eligibility, deadlines, courses, scholarships, hostel or documents, or contact the admissions office.");$("q").value=""}
+$("ask").onclick=function(){ask($("q").value)};$("q").onkeydown=function(e){if(e.key==="Enter")ask($("q").value)};
+$("qs").innerHTML=["What are the fees?","Am I eligible?","When is the last date?","Any scholarships?"].map(function(q){return '<button class="ghost">'+q+'</button>'}).join("");
+$("qs").onclick=function(e){if(e.target.tagName==="BUTTON")ask(e.target.textContent)};
+
+/* students */
+var ST=[["Aarav Kumar","B.Tech CSE",92,81,88,4],["Divya Raman","B.Tech ECE",64,48,55,2],["Meena Iyer","B.Sc Statistics",88,74,90,3],["Karthik S","B.Tech Mech",58,52,60,1],["Nisha Patel","B.Tech AI &amp; DS",95,89,94,5],["Rohan Das","B.Sc Computer Sci",72,61,70,2],["Fathima B","B.Tech CSE",81,68,76,3],["Suresh M","B.Tech ECE",69,45,50,1]];
+function drawRows(){var q=$("find").value.toLowerCase();$("rows").innerHTML=ST.filter(function(s){return (s[0]+s[1]).toLowerCase().indexOf(q)>=0}).map(function(s){var p=predict(s[2],s[3],s[4],s[5]).score,b=bandFor(p);return "<tr><td>"+s[0]+"</td><td>"+s[1]+"</td><td>"+s[2]+"%</td><td>"+s[3]+"</td><td>"+p+"</td><td><span class='tag "+b[0]+"'>"+b[1]+"</span></td></tr>"}).join("")||"<tr><td colspan=6>No students match that search.</td></tr>"}
+$("find").oninput=drawRows;drawRows();
+
+/* prediction */
+var SL=[["Attendance (%)",75,40,100],["Internal marks (/100)",60,0,100],["Assignment completion (%)",70,0,100],["Study hours per day",3,0,10]];
+$("sliders").innerHTML=SL.map(function(s,i){return '<label for="sl'+i+'">'+s[0]+': <span id="v'+i+'">'+s[1]+'</span></label><input type="range" id="sl'+i+'" min="'+s[2]+'" max="'+s[3]+'" value="'+s[1]+'">'}).join("");
+function drawPred(){var v=SL.map(function(_,i){var x=+$("sl"+i).value;$("v"+i).textContent=x;return x});var r=predict(v[0],v[1],v[2],v[3]),b=bandFor(r.score);
+$("pscore").textContent=r.score;$("prisk").innerHTML="<span class='tag "+b[0]+"'>"+b[1]+"</span> predicted final score out of 100";
+$("pfac").innerHTML=r.f.map(function(x){var w=clamp(50+x[1]*2.5,2,100);return "<div style='margin:10px 0'>"+x[0]+" <b style='float:right;color:"+(x[1]>=0?"var(--good)":"var(--bad)")+"'>"+(x[1]>=0?"+":"")+x[1].toFixed(1)+"</b><div class='bar'><i class='"+(x[1]>=0?"":"b")+"' style='width:"+w+"%'></i></div></div>"}).join("")}
+$("sliders").oninput=drawPred;drawPred();
+
+/* resume */
+var SAMPLE="Priya Nair | priya.nair@email.com | +91 98765 43210\nB.Sc Statistics, 2026. CGPA 8.4\nProjects: Built a sales dashboard in Tableau and Excel that cut reporting time by 40%. Cleaned 50,000 rows using Python and SQL. Used Git for version control.\nSkills: Python, SQL, Excel, Tableau, Statistics, Communication\nLed a team of 4 for the college data club and presented findings to 120 students.";
+$("rsample").onclick=function(){$("rtext").value=SAMPLE};
+$("ranalyze").onclick=function(){var t=$("rtext").value,low=t.toLowerCase();if(t.trim().length<30){$("rout").innerHTML="<p>Paste at least a few lines of resume text first.</p>";return}
+var found=ALL.filter(function(s){return new RegExp("\\b"+s+"\\b").test(low)});found.forEach(function(s){S.skills[s]=1});
+var need=ROLES[$("rrole").value],have=need.filter(function(s){return found.indexOf(s)>=0}),miss=need.filter(function(s){return found.indexOf(s)<0});
+var checks=[[/[\w.]+@[\w.]+\.\w+/.test(t),"Contact email present"],[/\d+%|\d{2,}/.test(t),"Includes numbers that show impact"],[t.split(/\s+/).length>=60,"Enough detail (60+ words)"],[/project|experience|intern/i.test(t),"Mentions projects or experience"]];
+var score=Math.round(have.length/need.length*60+checks.filter(function(c){return c[0]}).length*10);
+var b=score>=70?"":score>=50?"w":"b";
+$("rout").innerHTML='<div class="big">'+score+'</div><div class="bar" style="margin:8px 0 16px"><i class="'+b+'" style="width:'+score+'%"></i></div><b>Fit for '+$("rrole").value+'</b><div style="margin:8px 0">'+have.map(function(s){return '<span class="chip">'+s+'</span>'}).join(" ")+" "+miss.map(function(s){return '<span class="chip miss">'+s+' (missing)</span>'}).join(" ")+'</div><ul class="fb">'+checks.map(function(c){return "<li>"+(c[0]?"✔ ":"✘ ")+c[1]+"</li>"}).join("")+'</ul><div class="row"><button onclick="S.role=$(\'rrole\').value;location.hash=\'careers\'">See career matches</button></div>';drawSkills()};
+
+/* careers */
+function drawCareers(){var r=Object.keys(ROLES).map(function(k){var n=ROLES[k].filter(function(s){return S.skills[s]}).length;return[k,Math.round(n/ROLES[k].length*100)]}).sort(function(a,b){return b[1]-a[1]});
+$("cout").innerHTML=r.map(function(x){return "<div style='margin:14px 0'><b>"+x[0]+"</b><span style='float:right'>"+x[1]+"% match</span><div class='bar' style='margin:6px 0 8px'><i style='width:"+x[1]+"%'></i></div><button class='ghost' data-role='"+x[0]+"'>Plan this path</button></div>"}).join("")}
+$("cout").onclick=function(e){var r=e.target.getAttribute("data-role");if(r){S.role=r;location.hash="path"}};
+
+/* path */
+function drawPath(){$("prole").value=S.role;var miss=ROLES[S.role].filter(function(s){return !S.skills[s]});
+$("pout").innerHTML=miss.length?miss.map(function(s,i){return '<div class="step"><div class="dot">'+(i+1)+'</div><div><b>Learn '+s+'</b><br><span style="color:var(--muted)">About '+WEEKS[s]+' week'+(WEEKS[s]>1?"s":"")+' of study and one small project</span></div><button class="ghost" data-skill="'+s+'">Mark done</button></div>'}).join("")+'<p style="margin-bottom:0"><b>'+miss.reduce(function(t,s){return t+WEEKS[s]},0)+' weeks</b> to cover every gap.</p>':'<div class="step done"><div class="dot">✔</div><div><b>No gaps left for '+S.role+'</b><br><span style="color:var(--muted)">You’re ready to practice interviews.</span></div><button data-go="interview">Practice interview</button></div>'}
+$("prole").onchange=function(){S.role=$("prole").value;drawPath()};
+$("pout").onclick=function(e){var s=e.target.getAttribute("data-skill");if(s){S.skills[s]=1;drawSkills();drawPath()}if(e.target.getAttribute("data-go")){$("irole").value=S.role;location.hash="interview"}};
+
+/* interview */
+function fillQ(){$("irole").value=$("irole").value||S.role;$("iq").innerHTML=IQ[$("irole").value].map(function(q,i){return '<option value="'+i+'">'+q[0]+'</option>'}).join("");$("iout").innerHTML=""}
+$("irole").onchange=fillQ;
+$("ieval").onclick=function(){var a=$("ians").value,low=a.toLowerCase(),q=IQ[$("irole").value][+$("iq").value],words=a.trim()?a.trim().split(/\s+/).length:0;
+if(words<5){$("iout").innerHTML="<p>Write at least a couple of sentences to get feedback.</p>";return}
+var hit=q[1].filter(function(k){return low.indexOf(k)>=0}),miss=q[1].filter(function(k){return low.indexOf(k)<0});
+var struct=/because|for example|result|impact|first|then|finally/.test(low);
+var sc=Math.round(hit.length/q[1].length*55+clamp(words/80,0,1)*25+(struct?20:0));
+$("iout").innerHTML='<div class="panel" style="margin:16px 0 0"><div class="big">'+sc+'<span style="font-size:20px">/100</span></div><ul class="fb"><li>Covered '+hit.length+' of '+q[1].length+' expected points'+(miss.length?'. Consider mentioning: <b>'+miss.slice(0,3).join(", ")+'</b>':'')+'.</li><li>'+(words>=80?"Good depth.":"Add more detail; aim for about 80 words.")+'</li><li>'+(struct?"Clear structure with reasoning or an example.":"Add a concrete example or result to show impact.")+'</li></ul></div>'};
+
+route();
+</script>
+</body>
+</html>
